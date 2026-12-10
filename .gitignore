@@ -1,0 +1,17 @@
+# Python
+venv/
+.venv/
+__pycache__/
+*.pyc
+
+# secrets (Hugging Face token etc.)
+.env
+.env.*
+
+# local model files (MODEL_REPO=model) — too big for GitHub, the model lives on Hugging Face
+model/
+
+# editors / OS
+.DS_Store
+.vscode/
+.idea/

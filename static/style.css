@@ -1,0 +1,34 @@
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Noto+Naskh+Arabic:wght@500;600;700&display=swap');
+
+:root {
+  --ink: #14161B;
+  --muted: #6B7079;
+  --soft: #4A4F5A;
+  --paper: #FAFAF8;
+  --line: #ECECE8;
+  --star: #F5B83D;
+  --rec: #E5484D;
+  --diac: #2F6FEB;
+  --letter: #D9480F;
+  --ui: 'IBM Plex Sans Arabic', system-ui, sans-serif;
+  --book: 'Noto Naskh Arabic', 'Amiri', serif;
+}
+
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font-family: var(--ui); color: var(--ink); background: var(--paper); }
+button { font-family: inherit; cursor: pointer; border: 0; background: none; color: inherit; }
+a { color: inherit; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+.book-font { font-family: var(--book); }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; height: 48px; padding: 0 22px;
+       border-radius: 999px; font-size: 16px; font-weight: 600; text-decoration: none; white-space: nowrap; }
+.btn-dark { background: var(--ink); color: #fff; }
+.btn-dark:hover { background: #000; }
+.btn-soft { background: rgba(20, 22, 27, .06); }
+.btn-soft:hover { background: rgba(20, 22, 27, .1); }
+.btn:disabled { opacity: .35; cursor: default; }
+:focus-visible { outline: 3px solid var(--star); outline-offset: 3px; }
+
+[hidden] { display: none !important; }

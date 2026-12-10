@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>المكتبة — حِكَايَتِي بِصَوْتِي</title>
+<link rel="stylesheet" href="/static/style.css">
+<style>
+  header { max-width: 1200px; margin: 0 auto; padding: 28px 40px; display: flex; align-items: baseline; gap: 10px; }
+  header .name { font-family: var(--book); font-size: 28px; font-weight: 700; }
+  header .latin { font-size: 14px; font-weight: 600; color: #8A8F98; }
+  main { max-width: 1200px; margin: 0 auto; padding: 8px 40px 64px; display: flex; flex-direction: column; gap: 48px; }
+
+  .continue { display: flex; flex-wrap: wrap; border-radius: 28px; overflow: hidden; background: #fff; text-decoration: none;
+              box-shadow: 0 1px 0 rgba(20,22,27,.06), 0 12px 40px rgba(20,22,27,.06); }
+  .continue img { flex: 1 1 420px; min-width: 0; width: 100%; height: 340px; object-fit: cover; }
+  .continue .info { flex: 1 1 340px; padding: 40px 44px; display: flex; flex-direction: column; justify-content: center; gap: 12px; }
+  .continue .kicker { font-size: 14px; font-weight: 600; color: var(--muted); }
+  .continue .title { font-family: var(--book); font-size: 38px; font-weight: 700; line-height: 1.4; }
+  .continue .meta { font-size: 15px; color: var(--muted); }
+  .bar { height: 4px; max-width: 280px; border-radius: 999px; background: var(--line); overflow: hidden; }
+  .bar span { display: block; height: 100%; background: var(--ink); }
+  .continue .btn { align-self: flex-start; margin-top: 10px; }
+
+  h1 { margin: 0; font-size: 28px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 36px 28px; margin-top: 24px; }
+  .card { display: flex; flex-direction: column; gap: 6px; text-decoration: none; }
+  .card img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 18px; transition: transform .35s cubic-bezier(.2,.7,.2,1); }
+  .card:hover img { transform: translateY(-4px); }
+  .card .t { font-family: var(--book); font-size: 19px; font-weight: 700; margin-top: 6px; }
+  .card .m { font-size: 14px; color: var(--muted); }
+  .credit { margin: 0; font-size: 13px; color: #8A8F98; }
+  @media (max-width: 640px) { header, main { padding-inline: 20px; } .continue img { height: 220px; } .continue .info { padding: 28px; } }
+</style>
+</head>
+<body>
+<header><span class="name">حِكَايَتِي بِصَوْتِي</span><span class="latin" lang="en" dir="ltr">Hikayati Bisawti</span></header>
+<main>
+  <a class="continue" id="continue" href="#" hidden>
+    <img id="c-img" alt="">
+    <div class="info">
+      <span class="kicker" id="c-kicker">ابدأ القراءة</span>
+      <span class="title" id="c-title"></span>
+      <span class="meta" id="c-meta"></span>
+      <div class="bar"><span id="c-bar" style="width:0%"></span></div>
+      <span class="btn btn-dark" id="c-btn">ابدأ</span>
+    </div>
+  </a>
+
+  <section>
+    <h1>كل القصص</h1>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <p class="credit">القصص من منصة StoryWeaver، منشورة برخصة المشاع الإبداعي CC BY 4.0.</p>
+</main>
+
+<script>
+const ar = (n) => String(n).replace(/\d/g, (d) => '٠١٢٣٤٥٦٧٨٩'[d]);
+const pagesWord = (n) => (n >= 3 && n <= 10 ? `${ar(n)} صفحات` : `${ar(n)} صفحة`);
+// keep each part in its own <bdi>, otherwise the Arabic digits of level and page count run together
+const meta = (...parts) => parts.map((p) => `<bdi>${p}</bdi>`).join('، ');
+
+function lastRead() {
+  try { return JSON.parse(localStorage.getItem('hikayati:last') || 'null'); } catch { return null; }
+}
+
+fetch('/api/books').then((r) => r.json()).then((books) => {
+  const grid = document.getElementById('grid');
+  for (const b of books) {
+    const a = document.createElement('a');
+    a.className = 'card';
+    a.href = `/read?book=${encodeURIComponent(b.book_id)}`;
+    a.innerHTML = `<img alt="" loading="lazy"><span class="t"></span><span class="m"></span>`;
+    a.querySelector('img').src = b.cover;
+    a.querySelector('.t').textContent = b.title;
+    a.querySelector('.m').innerHTML = meta(`المستوى ${ar(b.level ?? 1)}`, pagesWord(b.pages));
+    grid.appendChild(a);
+  }
+
+  // "continue reading": the last book opened in this browser, else the first book
+  const last = lastRead();
+  const b = books.find((x) => last && x.book_id === last.book) || books[0];
+  if (!b) return;
+  const page = last && last.book === b.book_id ? last.page : null;
+  const box = document.getElementById('continue');
+  box.href = `/read?book=${encodeURIComponent(b.book_id)}${page ? `&page=${page}` : ''}`;
+  document.getElementById('c-img').src = b.cover;
+  document.getElementById('c-title').textContent = b.title;
+  if (page) {
+    const done = last.index ?? 0;
+    document.getElementById('c-kicker').textContent = 'أكمل القراءة';
+    document.getElementById('c-meta').innerHTML = meta(`المستوى ${ar(b.level ?? 1)}`, `الصفحة ${ar(page)}`);
+    document.getElementById('c-bar').style.width = Math.round(((done + 1) / b.pages) * 100) + '%';
+    document.getElementById('c-btn').textContent = 'تابع القراءة';
+  } else {
+    document.getElementById('c-meta').innerHTML = meta(`المستوى ${ar(b.level ?? 1)}`, pagesWord(b.pages));
+  }
+  box.hidden = false;
+});
+</script>
+</body>
+</html>
