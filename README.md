@@ -64,6 +64,12 @@ wrong letter sounds (e.g. ض said as د) and skipped words.
 DER = diacritic error rate. On ClArTTS constrained decoding significantly lowers DER (bootstrap 95% CI of the
 difference [−1.62, −1.00]); on ArVoice the difference is not significant.
 
+ 
+## Trained model and training
+ 
+Weights: [toqash/hikayati-diactc](https://huggingface.co/toqash/hikayati-diactc).
+Training and evaluation notebook: [`training/`](training/).
+
 ## Getting started
 
 **Requirements:** Python 3.10–3.12, [ffmpeg](https://ffmpeg.org/), ~4 GB free RAM, access to the model
