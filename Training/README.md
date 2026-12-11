@@ -6,7 +6,7 @@ re-implementing *Constrained CTC Decoding for Efficient Diacritic Restoration*
 
 ## Trained model
 
-Weights: https://huggingface.co/<hf-user>/<model-repo>
+Weights: [https://huggingface.co/<hf-user>/<model-repo>](https://huggingface.co/toqash/hikayati-diactc)
 
 ## Data
 
@@ -43,7 +43,7 @@ frozen feature encoder, fp16. The checkpoint with the lowest validation loss is 
 | ArVoice | unconstrained (greedy) | 27.64 | 4.82 | 9.09 |
 | ArVoice | constrained | 18.90 | 4.84 | 2.49 |
 
-Bootstrap 95% CI of the DER difference (constrained minus greedy): ClArTTS [-1.43, -0.79],
+Bootstrap 95% CI (confidence interval) of the DER difference (constrained minus greedy): ClArTTS [-1.43, -0.79],
 significant; ArVoice [-0.04, 0.06], not significant.
 
 ## How to run
